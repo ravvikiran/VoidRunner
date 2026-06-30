@@ -1,0 +1,206 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #1a1a2e;
+  font-family: 'Courier New', monospace;
+}
+
+#gameCanvas {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#ui-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#ui-layer > * {
+  pointer-events: auto;
+}
+
+.ui-screen {
+  background: rgba(10, 10, 30, 0.95);
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 40px;
+  color: #e0e0e0;
+  text-align: center;
+  max-width: 500px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.ui-screen h1 {
+  font-size: 2.5em;
+  color: #00e5ff;
+  margin-bottom: 10px;
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+}
+
+.ui-screen h2 {
+  font-size: 1.5em;
+  color: #00e5ff;
+  margin-bottom: 20px;
+}
+
+.ui-screen p {
+  margin-bottom: 15px;
+  line-height: 1.5;
+  color: #aaa;
+}
+
+.ui-screen input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 12px;
+  background: #1a1a2e;
+  border: 1px solid #444;
+  border-radius: 4px;
+  color: #e0e0e0;
+  font-family: 'Courier New', monospace;
+  font-size: 1em;
+}
+
+.ui-screen input:focus {
+  outline: none;
+  border-color: #00e5ff;
+}
+
+.ui-btn {
+  display: inline-block;
+  padding: 12px 24px;
+  margin: 8px;
+  background: transparent;
+  border: 1px solid #00e5ff;
+  color: #00e5ff;
+  font-family: 'Courier New', monospace;
+  font-size: 1em;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.ui-btn:hover {
+  background: rgba(0, 229, 255, 0.15);
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+}
+
+.ui-btn.secondary {
+  border-color: #666;
+  color: #888;
+}
+
+.ui-btn.secondary:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: #888;
+  color: #aaa;
+}
+
+.error-msg {
+  color: #ff4444;
+  font-size: 0.9em;
+  margin-bottom: 10px;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.level-tile {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #444;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  padding: 8px;
+}
+
+.level-tile:hover:not(.locked) {
+  border-color: #00e5ff;
+  background: rgba(0, 229, 255, 0.1);
+}
+
+.level-tile.locked {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.level-tile.completed {
+  border-color: #00ff88;
+}
+
+.level-tile .level-num {
+  font-size: 1.3em;
+  font-weight: bold;
+  color: #e0e0e0;
+}
+
+.level-tile .level-time {
+  font-size: 0.7em;
+  color: #888;
+  margin-top: 4px;
+}
+
+.leaderboard-list {
+  text-align: left;
+  margin: 15px 0;
+}
+
+.leaderboard-list .entry {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid #222;
+}
+
+.leaderboard-list .entry:nth-child(-n+3) .rank {
+  color: #ffd700;
+}
+
+.hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  color: #aaa;
+  font-family: 'Courier New', monospace;
+  font-size: 0.9em;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.welcome-msg {
+  color: #00e5ff;
+  margin-bottom: 20px;
+  font-size: 1.1em;
+}
