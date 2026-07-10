@@ -124,7 +124,7 @@ const UI = {
     this.currentScreen = 'levelselect';
     const progress = Auth.getProgress();
     let tilesHtml = '';
-    for (let i = 1; i <= 10; i++) {
+    for (let i = 1; i <= Levels.TOTAL_LEVELS; i++) {
       const unlocked = progress.unlockedLevels.includes(i);
       const bestTime = progress.bestTimes[String(i)];
       const cls = unlocked ? (bestTime ? 'completed' : '') : 'locked';
@@ -176,8 +176,8 @@ const UI = {
     }
 
     let levelBtns = '';
-    for (let i = 1; i <= 10; i++) {
-      levelBtns += `<button class="ui-btn${i === levelId ? '' : ' secondary'}" data-lb-level="${i}" style="padding:6px 12px;margin:3px;font-size:0.8em">${i}</button>`;
+    for (let i = 1; i <= Levels.TOTAL_LEVELS; i++) {
+      levelBtns += `<button class="ui-btn${i === levelId ? '' : ' secondary'}" data-lb-level="${i}" style="padding:4px 8px;margin:2px;font-size:0.7em">${i}</button>`;
     }
 
     this.layer.innerHTML = `
@@ -246,7 +246,7 @@ const UI = {
     this.currentScreen = 'complete';
     const newBest = Auth.recordTime(levelNum, time);
     Auth.recordCollectibles(levelNum, collected, total);
-    if (levelNum < 10) Auth.unlockLevel(levelNum + 1);
+    if (levelNum < Levels.TOTAL_LEVELS) Auth.unlockLevel(levelNum + 1);
     Auth.saveProgress();
 
     this.layer.innerHTML = `
@@ -255,7 +255,7 @@ const UI = {
         <p>Time: ${Utils.formatTime(time)} ${newBest ? '⭐ New Best!' : ''}</p>
         <p>Collectibles: ${collected}/${total}</p>
         <div>
-          ${levelNum < 10 ? '<button class="ui-btn" id="btn-next">Next Level</button>' : ''}
+          ${levelNum < Levels.TOTAL_LEVELS ? '<button class="ui-btn" id="btn-next">Next Level</button>' : '<p style="color:#ffd700">🏆 You beat Void Runner! 🏆</p>'}
           <button class="ui-btn" id="btn-restart">Replay</button>
           <button class="ui-btn secondary" id="btn-menu">Menu</button>
         </div>

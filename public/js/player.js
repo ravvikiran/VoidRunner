@@ -137,7 +137,13 @@ const Player = {
     }
 
     // Gravity
-    this.vy += this.GRAVITY * dt;
+    const gravMult = Hazards.getGravityMultiplier(this.getRect());
+    this.vy += this.GRAVITY * gravMult * dt;
+
+    // Wind force
+    const wind = Hazards.getWindForce(this.getRect());
+    this.vx += wind.x * dt;
+    this.vy += wind.y * dt;
 
     // Wall sliding
     this.wallSliding = false;
@@ -166,8 +172,25 @@ const Player = {
       this.y += platBelow.y - platBelow.prevY;
     }
 
+    // Conveyor belt
+    const convSpeed = Hazards.getConveyorSpeed(this.getRect());
+    if (convSpeed !== 0) this.x += convSpeed * dt;
+
     // Crumbling platform check
     Hazards.triggerCrumble(this.getRect());
+
+    // Key pickup
+    Hazards.checkKeyPickup(this.getRect());
+
+    // Teleporter check
+    const teleportDest = Hazards.checkTeleport(this.getRect());
+    if (teleportDest) {
+      this.x = teleportDest.x;
+      this.y = teleportDest.y;
+      this.vx *= 0.5;
+      this.vy = 0;
+      Sound.play('collect');
+    }
 
     // Apply velocity and resolve collisions
     this._moveAndCollide(dt, levelTiles, levelWidth, levelHeight);
@@ -208,6 +231,29 @@ const Player = {
       if (rect.x + rect.w > cp.x && rect.x < cp.x + cp.w &&
           rect.y + rect.h >= cp.y && rect.y + rect.h <= cp.y + 10 && this.vy >= 0) {
         this.y = cp.y - this.h;
+        this.vy = 0;
+        this.onGround = true;
+      }
+    }
+
+    // Check disappearing platforms for ground
+    for (const dp of Hazards.disappearingPlatforms) {
+      if (!dp.visible) continue;
+      const rect = this.getRect();
+      if (rect.x + rect.w > dp.x && rect.x < dp.x + dp.w &&
+          rect.y + rect.h >= dp.y && rect.y + rect.h <= dp.y + 10 && this.vy >= 0) {
+        this.y = dp.y - this.h;
+        this.vy = 0;
+        this.onGround = true;
+      }
+    }
+
+    // Check conveyors for ground
+    for (const cv of Hazards.conveyors) {
+      const rect = this.getRect();
+      if (rect.x + rect.w > cv.x && rect.x < cv.x + cv.w &&
+          rect.y + rect.h >= cv.y && rect.y + rect.h <= cv.y + 10 && this.vy >= 0) {
+        this.y = cv.y - this.h;
         this.vy = 0;
         this.onGround = true;
       }

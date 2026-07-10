@@ -108,6 +108,7 @@ const Game = {
       this.deathTimer += dt;
       if (this.deathTimer > 0.5) {
         if (Input.wasPressed('restart') || Input.wasPressed('jump')) {
+          UI.clear();
           this.restartLevel();
         }
         if (this.deathTimer > 0.5 && UI.currentScreen !== 'death') {

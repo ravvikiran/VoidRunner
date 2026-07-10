@@ -150,16 +150,36 @@ Falling speed is capped — you won't accelerate forever.
 
 | Level | Theme | Key Mechanic |
 |-------|-------|--------------|
-| 1 | Tutorial | Basic jumping, movement |
+| 1 | Tutorial | Basic movement and jumping |
 | 2 | Vertical Shafts | Wall jumping |
 | 3 | Exploration | Hard-to-reach collectibles |
 | 4 | Minefield | Mine avoidance |
 | 5 | Over the Void | Moving platforms |
-| 6 | Wall Gauntlet | Wall jumps + mines |
-| 7 | Laser Grid | Timed laser sections |
-| 8 | Crumble Run | Crumbling platforms + spikes |
-| 9 | The Crucible | All hazards combined |
-| 10 | Final Challenge | Maximum difficulty |
+| 6 | Laser Grid | Timed laser sections |
+| 7 | Crumble Run | Crumbling platforms + spikes |
+| 8 | Updraft | Wind zones (push upward) |
+| 9 | Assembly Line | Conveyor belts |
+| 10 | Blink | Disappearing platforms |
+| 11 | Inverted | Gravity-flip zones |
+| 12 | Warp | Teleporters |
+| 13 | Lock & Key | Keys unlock doors |
+| 14 | Laser Ride | Lasers + moving platforms |
+| 15 | Storm | Wind + mines |
+| 16 | Treadmill | Conveyors + lasers |
+| 17 | Flip Climb | Gravity zones + wall jumping |
+| 18 | Phantom Path | Disappearing + mines |
+| 19 | Double Lock | Multi-key puzzle |
+| 20 | Eruption | Rising lava chase |
+| 21 | Gravity Gauntlet | Alternating gravity zones |
+| 22 | Portal Maze | Teleporters + keys |
+| 23 | Jet Stream | Wind + conveyors |
+| 24 | Phase Shift | Disappearing + gravity |
+| 25 | Volcano Escape | Lava + teleporters |
+| 26 | Full Throttle | Conveyors + lasers + crumbling |
+| 27 | Cosmic | Gravity + wind + keys |
+| 28 | Ghost Run | Disappearing + teleporters + mines |
+| 29 | The Crucible | All mechanics combined |
+| 30 | Final Escape | Rising lava + everything |
 
 ### Unlocking Levels
 
@@ -196,6 +216,44 @@ Falling speed is capped — you won't accelerate forever.
 - Fixed hazards on floors, walls, or ceilings
 - Instant death on contact
 - Always visible and stationary
+
+### Gravity-Flip Zones (Purple areas)
+- Reverse your gravity when inside
+- You'll float upward instead of falling
+- Walk out the top or sides to return to normal gravity
+- Shown as purple-tinted areas with arrow indicators
+
+### Teleporters (Glowing portals)
+- Step into one to instantly warp to its paired exit
+- Brief cooldown prevents infinite loops
+- Color-coded pairs so you know which links where
+
+### Wind Zones (Blue-tinted areas)
+- Push you in a direction (up, left, or right)
+- Use them to reach high platforms or fight against them
+- Shown as areas with flowing line indicators
+
+### Disappearing Platforms (Blinking blue)
+- Phase in and out on a timer
+- Only solid when visible (shown solid blue)
+- When invisible, shown as faint dashed outlines
+- Time your jumps to land while they're solid
+
+### Conveyor Belts (Dark strips with arrows)
+- Push you left or right while standing on them
+- Green arrows = pushing right, orange = pushing left
+- Fight against them or ride them strategically
+
+### Keys & Locked Doors
+- Collect a colored key to open matching colored doors
+- Keys float and pulse — hard to miss
+- Doors show a lock icon and block your path until opened
+
+### Rising Lava (Red/orange from below)
+- Rises from the bottom of the level at a steady pace
+- Touching it = instant death
+- Creates urgency — you must climb faster than it rises
+- Shown as a glowing gradient with bubbles
 
 ---
 

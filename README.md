@@ -10,7 +10,9 @@ Void Runner is a momentum-based platformer where you navigate a stick-figure nin
 
 ## Features
 
-- 10 hand-crafted levels with progressive difficulty
+- 30 hand-crafted levels with progressive difficulty
+- 7 unique hazard/mechanic types: mines, lasers, gravity-flip zones, teleporters, wind zones, conveyor belts, rising lava
+- Additional mechanics: moving platforms, crumbling platforms, disappearing platforms, keys & locked doors
 - Momentum-based physics with wall jumping, wall sliding, and ledge mechanics
 - Procedurally generated sound effects (no external audio files)
 - All visuals rendered programmatically (no image assets)
@@ -65,6 +67,18 @@ Uses nodemon for automatic server restarts on file changes.
 - Slide on walls by pressing toward them while falling
 - Press jump while wall-sliding to wall-kick
 - You have a brief window to jump after walking off a ledge (coyote time)
+
+## Levels
+
+30 levels organized into difficulty tiers:
+
+| Tier | Levels | Mechanics Introduced |
+|------|--------|---------------------|
+| Tutorial | 1-4 | Movement, jumping, wall-jumping, mines |
+| Intermediate | 5-10 | Moving platforms, lasers, crumbling, wind, conveyors, disappearing |
+| Advanced | 11-16 | Gravity-flip zones, teleporters, keys/doors, combined hazards |
+| Expert | 17-24 | Multi-mechanic combos, rising lava, complex puzzles |
+| Master | 25-30 | All mechanics combined, boss-level difficulty, final lava escape |
 
 ## Project Structure
 
