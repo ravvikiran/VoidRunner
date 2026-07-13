@@ -107,12 +107,14 @@ const Game = {
       Particles.update(dt);
       this.deathTimer += dt;
       if (this.deathTimer > 0.5) {
-        if (Input.wasPressed('restart') || Input.wasPressed('jump')) {
-          UI.clear();
-          this.restartLevel();
-        }
-        if (this.deathTimer > 0.5 && UI.currentScreen !== 'death') {
+        // Show death screen once
+        if (UI.currentScreen !== 'death') {
           UI.showDeath();
+        }
+        // Check for restart input
+        if (Input.wasPressed('restart') || Input.wasPressed('jump')) {
+          this.restartLevel();
+          return;
         }
       }
     } else if (this.state === 'paused') {

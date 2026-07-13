@@ -21,11 +21,11 @@ const Player = {
   AIR_ACCEL: 1200,
   AIR_FRICTION: 4,
   MAX_SPEED: 280,
-  JUMP_FORCE: -420,
-  JUMP_HOLD_FORCE: -30,
+  JUMP_FORCE: -336,
+  JUMP_HOLD_FORCE: -24,
   WALL_SLIDE_SPEED: 80,
   WALL_JUMP_X: 300,
-  WALL_JUMP_Y: -400,
+  WALL_JUMP_Y: -320,
 
   // Coyote time / jump buffer
   coyoteTime: 0,
@@ -165,19 +165,12 @@ const Player = {
     // Terminal velocity
     this.vy = Math.min(this.vy, this.MAX_FALL);
 
-    // Moving platform support
+    // Moving platform carry (before collision resolution)
     const platBelow = Hazards.getMovingPlatformUnder(this.getRect());
     if (platBelow) {
       this.x += platBelow.x - platBelow.prevX;
       this.y += platBelow.y - platBelow.prevY;
     }
-
-    // Conveyor belt
-    const convSpeed = Hazards.getConveyorSpeed(this.getRect());
-    if (convSpeed !== 0) this.x += convSpeed * dt;
-
-    // Crumbling platform check
-    Hazards.triggerCrumble(this.getRect());
 
     // Key pickup
     Hazards.checkKeyPickup(this.getRect());
@@ -194,6 +187,13 @@ const Player = {
 
     // Apply velocity and resolve collisions
     this._moveAndCollide(dt, levelTiles, levelWidth, levelHeight);
+
+    // Post-collision: crumble trigger and conveyor push
+    if (this.onGround) {
+      Hazards.triggerCrumble(this.getRect());
+      const convSpeed = Hazards.getConveyorSpeed(this.getRect());
+      if (convSpeed !== 0) this.x += convSpeed * dt;
+    }
   },
 
   _moveAndCollide(dt, tiles, levelW, levelH) {
@@ -204,6 +204,7 @@ const Player = {
     this.x += this.vx * dt;
     this.onWall = 0;
     this._resolveCollisionX(tiles, levelW, levelH);
+    this._resolveDynamicCollisionX();
 
     // Check wall contact even when not moving (for wall sliding/jumping)
     this._detectWallContact(tiles, levelW, levelH);
@@ -212,57 +213,72 @@ const Player = {
     this.y += this.vy * dt;
     this.onGround = false;
     this._resolveCollisionY(tiles, levelW, levelH);
-
-    // Check moving platforms for ground
-    for (const mp of Hazards.movingPlatforms) {
-      const rect = this.getRect();
-      if (rect.x + rect.w > mp.x && rect.x < mp.x + mp.w &&
-          rect.y + rect.h >= mp.y && rect.y + rect.h <= mp.y + 10 && this.vy >= 0) {
-        this.y = mp.y - this.h;
-        this.vy = 0;
-        this.onGround = true;
-      }
-    }
-
-    // Check crumbling platforms for ground
-    for (const cp of Hazards.crumblingPlatforms) {
-      if (cp.fallen) continue;
-      const rect = this.getRect();
-      if (rect.x + rect.w > cp.x && rect.x < cp.x + cp.w &&
-          rect.y + rect.h >= cp.y && rect.y + rect.h <= cp.y + 10 && this.vy >= 0) {
-        this.y = cp.y - this.h;
-        this.vy = 0;
-        this.onGround = true;
-      }
-    }
-
-    // Check disappearing platforms for ground
-    for (const dp of Hazards.disappearingPlatforms) {
-      if (!dp.visible) continue;
-      const rect = this.getRect();
-      if (rect.x + rect.w > dp.x && rect.x < dp.x + dp.w &&
-          rect.y + rect.h >= dp.y && rect.y + rect.h <= dp.y + 10 && this.vy >= 0) {
-        this.y = dp.y - this.h;
-        this.vy = 0;
-        this.onGround = true;
-      }
-    }
-
-    // Check conveyors for ground
-    for (const cv of Hazards.conveyors) {
-      const rect = this.getRect();
-      if (rect.x + rect.w > cv.x && rect.x < cv.x + cv.w &&
-          rect.y + rect.h >= cv.y && rect.y + rect.h <= cv.y + 10 && this.vy >= 0) {
-        this.y = cv.y - this.h;
-        this.vy = 0;
-        this.onGround = true;
-      }
-    }
+    this._resolveDynamicCollisionY();
 
     // Landing particles (only on meaningful landing)
     if (!wasOnGround && this.onGround && prevVy > 100) {
       Particles.spawn(this.x + this.w / 2, this.y + this.h, 'land');
       Sound.play('land');
+    }
+  },
+
+  // Get all currently solid dynamic platform rects
+  _getSolidPlatforms() {
+    const platforms = [];
+    for (const mp of Hazards.movingPlatforms) {
+      platforms.push({ x: mp.x, y: mp.y, w: mp.w, h: mp.h, isMoving: true, ref: mp });
+    }
+    for (const cp of Hazards.crumblingPlatforms) {
+      if (!cp.fallen) platforms.push({ x: cp.x, y: cp.y, w: cp.w, h: cp.h });
+    }
+    for (const dp of Hazards.disappearingPlatforms) {
+      if (dp.visible) platforms.push({ x: dp.x, y: dp.y, w: dp.w, h: dp.h });
+    }
+    for (const d of Hazards.doors) {
+      if (!d.open) platforms.push({ x: d.x, y: d.y, w: d.w, h: d.h });
+    }
+    // NOTE: Conveyors are NOT solid — they are floor surface modifiers
+    return platforms;
+  },
+
+  _resolveDynamicCollisionX() {
+    const rect = this.getRect();
+    for (const plat of this._getSolidPlatforms()) {
+      if (!Utils.aabb(rect, plat)) continue;
+      // Push player out horizontally
+      const overlapLeft = (rect.x + rect.w) - plat.x;
+      const overlapRight = (plat.x + plat.w) - rect.x;
+      if (overlapLeft < overlapRight) {
+        this.x = plat.x - this.w;
+        if (this.vx > 0) this.onWall = 1;
+      } else {
+        this.x = plat.x + plat.w;
+        if (this.vx < 0) this.onWall = -1;
+      }
+      this.vx = 0;
+    }
+  },
+
+  _resolveDynamicCollisionY() {
+    const rect = this.getRect();
+    for (const plat of this._getSolidPlatforms()) {
+      if (!Utils.aabb(rect, plat)) continue;
+      const overlapTop = (rect.y + rect.h) - plat.y;
+      const overlapBottom = (plat.y + plat.h) - rect.y;
+      if (overlapTop < overlapBottom) {
+        // Landing on top
+        this.y = plat.y - this.h;
+        this.vy = 0;
+        this.onGround = true;
+        // Moving platform carry
+        if (plat.isMoving && plat.ref) {
+          this.x += plat.ref.x - plat.ref.prevX;
+        }
+      } else {
+        // Hit from below
+        this.y = plat.y + plat.h;
+        this.vy = 0;
+      }
     }
   },
 

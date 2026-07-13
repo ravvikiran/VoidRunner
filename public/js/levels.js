@@ -41,59 +41,84 @@ const Levels = {
   _level1() {
     const map = this._openMap(50, 24);
     return { tiles: this._parseMap(map), width: 50, height: 24, start:{x:2,y:22}, exit:{x:47,y:22},
-      collectibles: [{x:12,y:20},{x:22,y:18},{x:32,y:16},{x:42,y:20},{x:47,y:18}],
+      collectibles: [{x:10,y:21},{x:18,y:21},{x:26,y:21},{x:35,y:21},{x:43,y:21}],
       hazards:[], movingPlatforms:[],
-      hints:[{x:4,y:21,text:'WASD/Arrows to move'},{x:15,y:19,text:'SPACE to jump (hold for higher)'},{x:35,y:15,text:'Reach the green EXIT!'}]
+      hints:[{x:4,y:21,text:'WASD/Arrows to move'},{x:20,y:21,text:'SPACE to jump (hold for higher)'},{x:40,y:21,text:'Reach the green EXIT!'}]
     };
   },
-  // L2: Wall jumping introduction
+  // L2: Wall jumping introduction — climb via wall-kick shafts
   _level2() {
     const map = [
       '11111111111111111111111111111111111111111111',
       '10000000000000000000000000000000000000000001',
       '10000000000000000000000000000000000000000001',
-      '10000000000000000000000000000000000000000001',
-      '10000000000000000000000000000000000000000001',
-      '10000001110000000000000000000000000000000001',
-      '10000000000000000000000000000000000000000001',
-      '10000000000000000000000001110000000000000001',
-      '10000000000000000000000000000000000000000001',
-      '10000000000000001110000000000000000000000001',
-      '10000000000000000000000000000000000000000001',
-      '10000000000000000000000000000000011100000001',
-      '10000000000000000000000000000000000000000001',
-      '10000000000000000000000000000000000000000001',
-      '10000000001110000000000000000000000000000001',
-      '10000000000000000000000000000000000000000001',
-      '10000000000000000000001110000000000000000001',
-      '10000000000000000000000000000000000000000001',
-      '10000000000000000000000000000000000000000001',
-      '10000000000000000000000000000000000000000001',
-      '10001000100000000000000000000000000000000001',
-      '10001000100000000000000000000000000000000001',
-      '10001000100000000000000000000000000000000001',
+      '10000100010000000000000000000000000000000001',
+      '10000100010000000000000000000000000000000001',
+      '10000100010000000000000000000000000000000001',
+      '10000100010000000000000000000000000000000001',
+      '10000100010000100010000000000000000000000001',
+      '10000100010000100010000000000000000000000001',
+      '10000100010000100010000000000000000000000001',
+      '10000100010000100010000000000000000000000001',
+      '10000100010000100010000100010000000000000001',
+      '10000100010000100010000100010000000000000001',
+      '10000100010000100010000100010000000000000001',
+      '10000100010000100010000100010000000000000001',
+      '10000100010000100010000100010000100010000001',
+      '10000100010000100010000100010000100010000001',
+      '10000100010000100010000100010000100010000001',
+      '10000100010000100010000100010000100010000001',
+      '10000100010000100010000100010000100010000001',
+      '10000100010000100010000100010000100010000001',
+      '10000100010000100010000100010000100010000001',
+      '10000100010000100010000100010000100010000001',
       '11111111111111111111111111111111111111111111',
     ];
     return { tiles: this._parseMap(map), width: 44, height: 24, start:{x:2,y:22}, exit:{x:41,y:1},
-      collectibles:[{x:5,y:18},{x:12,y:13},{x:16,y:8},{x:25,y:15},{x:27,y:6},{x:35,y:10}],
+      collectibles:[{x:7,y:18},{x:7,y:8},{x:16,y:14},{x:16,y:9},{x:25,y:16},{x:34,y:17}],
       hazards:[], movingPlatforms:[],
-      hints:[{x:4,y:19,text:'Press into wall + JUMP to wall-kick!'},{x:20,y:20,text:'Climb to the top!'}]
+      hints:[{x:6,y:21,text:'Wall-kick: press into wall + JUMP'}]
     };
   },
-  // L3: Longer level, collectibles in tricky spots
+  // L3: Platforms and collectibles in harder spots
   _level3() {
-    const map = this._openMap(56, 24);
+    const map = [
+      '11111111111111111111111111111111111111111111111111111111',
+      '10000000000000000000000000000000000000000000000000000001',
+      '10000000000000000000000000000000000000000000000000000001',
+      '10000000000000000000000000000000000000000000000000000001',
+      '10000000000000000000000000000000000000000000000000000001',
+      '10000000000000000000000000000000000000000000000000000001',
+      '10000000000000000000000000000000000000000000000000000001',
+      '10000000000000000000000000000000000000000000000000000001',
+      '10000000000000000000000000000000000000000000000000000001',
+      '10000000000000000000000000000000000000000000000000000001',
+      '10000000000000000000000000000000000000000000000000000001',
+      '10000000000000000000000000000000000000000000000000000001',
+      '10000000000000000000000000000000000000000000000001110001',
+      '10000000000000000000000000000000000000000000000000000001',
+      '10000000000000000000000000000000000001110000000000000001',
+      '10000000000000000000000000000000000000000000000000000001',
+      '10000000000000000000000000001110000000000000000000000001',
+      '10000000000000000000000000000000000000000000000000000001',
+      '10000000000000000001110000000000000000000000000000000001',
+      '10000000000000000000000000000000000000000000000000000001',
+      '10000000000011100000000000000000000000000000000000000001',
+      '10000000000000000000000000000000000000000000000000000001',
+      '10000000000000000000000000000000000000000000000000000001',
+      '11111111111111111111111111111111111111111111111111111111',
+    ];
     return { tiles: this._parseMap(map), width: 56, height: 24, start:{x:2,y:22}, exit:{x:53,y:22},
-      collectibles:[{x:10,y:18},{x:18,y:14},{x:26,y:18},{x:34,y:14},{x:42,y:18},{x:50,y:14},{x:30,y:8},{x:44,y:6}],
+      collectibles:[{x:13,y:19},{x:21,y:17},{x:30,y:15},{x:39,y:13},{x:51,y:11},{x:10,y:20}],
       hazards:[], movingPlatforms:[],
-      hints:[]
+      hints:[{x:5,y:20,text:'Jump up the platforms to collect all dots!'}]
     };
   },
   // L4: Introduce mines
   _level4() {
     const map = this._openMap(50, 24);
     return { tiles: this._parseMap(map), width: 50, height: 24, start:{x:2,y:22}, exit:{x:47,y:22},
-      collectibles:[{x:11,y:18},{x:20,y:16},{x:28,y:18},{x:37,y:16},{x:44,y:14}],
+      collectibles:[{x:11,y:20},{x:20,y:20},{x:28,y:20},{x:37,y:20},{x:44,y:20}],
       hazards:[
         {type:'mine',x:8,y:22},{type:'mine',x:14,y:22},{type:'mine',x:20,y:22},
         {type:'mine',x:26,y:22},{type:'mine',x:32,y:22},{type:'mine',x:38,y:22},{type:'mine',x:44,y:22}
@@ -103,21 +128,23 @@ const Levels = {
     };
   },
 
-  // L5: Moving platforms over gaps
+  // L5: Moving platforms over gaps — fall = death
   _level5() {
     const map = this._openMap(52, 24);
-    // Add floor only at start and end
     const tiles = this._parseMap(map);
-    for (let x = 1; x < 5; x++) tiles[22][x] = 1;
-    for (let x = 47; x < 51; x++) tiles[22][x] = 1;
-    return { tiles, width: 52, height: 24, start:{x:2,y:21}, exit:{x:49,y:21},
-      collectibles:[{x:14,y:18},{x:22,y:16},{x:30,y:18},{x:38,y:16},{x:44,y:18}],
-      hazards:[], hints:[{x:3,y:19,text:'Ride the moving platforms!'}],
+    // Floor only at start and end
+    for (let x = 1; x < 5; x++) tiles[21][x] = 1;
+    for (let x = 47; x < 51; x++) tiles[21][x] = 1;
+    // Spikes across the entire bottom (death pit)
+    for (let x = 5; x < 47; x++) tiles[22][x] = 2;
+    return { tiles, width: 52, height: 24, start:{x:2,y:20}, exit:{x:49,y:20},
+      collectibles:[{x:14,y:17},{x:22,y:15},{x:30,y:17},{x:38,y:15},{x:44,y:17}],
+      hazards:[], hints:[{x:3,y:18,text:'Ride the platforms! Fall = death!'}],
       movingPlatforms:[
-        {x:7,y:21,w:3,h:1,axis:'x',speed:60,range:7},
-        {x:18,y:21,w:3,h:1,axis:'x',speed:70,range:7},
-        {x:30,y:21,w:3,h:1,axis:'x',speed:55,range:6},
-        {x:40,y:21,w:3,h:1,axis:'x',speed:65,range:5}
+        {x:7,y:20,w:3,h:1,axis:'x',speed:60,range:7},
+        {x:18,y:20,w:3,h:1,axis:'x',speed:70,range:7},
+        {x:30,y:20,w:3,h:1,axis:'x',speed:55,range:6},
+        {x:40,y:20,w:3,h:1,axis:'x',speed:65,range:5}
       ]
     };
   },
@@ -125,7 +152,7 @@ const Levels = {
   _level6() {
     const map = this._openMap(52, 24);
     return { tiles: this._parseMap(map), width: 52, height: 24, start:{x:2,y:22}, exit:{x:49,y:22},
-      collectibles:[{x:10,y:20},{x:18,y:18},{x:26,y:20},{x:34,y:18},{x:42,y:20},{x:26,y:10}],
+      collectibles:[{x:10,y:20},{x:18,y:20},{x:26,y:20},{x:34,y:20},{x:42,y:20},{x:48,y:20}],
       hazards:[
         {type:'laser',x1:8,y1:1,x2:8,y2:23,onTime:2,offTime:2,offset:0},
         {type:'laser',x1:16,y1:1,x2:16,y2:23,onTime:2,offTime:2,offset:1},
@@ -170,18 +197,18 @@ const Levels = {
     };
   },
 
-  // L9: Conveyor belts
+  // L9: Conveyor belts (visual on floor, push player horizontally)
   _level9() {
     const map = this._openMap(50, 24);
     return { tiles: this._parseMap(map), width: 50, height: 24, start:{x:2,y:22}, exit:{x:47,y:22},
-      collectibles:[{x:10,y:18},{x:20,y:14},{x:30,y:18},{x:40,y:14},{x:45,y:10}],
+      collectibles:[{x:10,y:20},{x:22,y:20},{x:32,y:20},{x:42,y:20},{x:46,y:20}],
       hazards:[{type:'mine',x:16,y:22},{type:'mine',x:25,y:22},{type:'mine',x:36,y:22}],
       movingPlatforms:[],
       conveyors:[
         {x:5,y:22,w:8,speed:120},{x:18,y:22,w:6,speed:-100},
         {x:28,y:22,w:8,speed:140},{x:40,y:22,w:6,speed:-120}
       ],
-      hints:[{x:5,y:20,text:'Conveyor belts push you! Fight or ride them.'}]
+      hints:[{x:3,y:20,text:'Conveyor belts push you! Fight or ride them.'}]
     };
   },
   // L10: Disappearing platforms
@@ -248,10 +275,10 @@ const Levels = {
     for (let y = 1; y < 23; y++) tiles[y][30] = 1; // wall with door
     tiles[21][30] = 0; tiles[22][30] = 0; // door opening (will be filled by door)
     return { tiles, width: 50, height: 24, start:{x:2,y:22}, exit:{x:47,y:22},
-      collectibles:[{x:10,y:18},{x:15,y:12},{x:25,y:18},{x:40,y:18},{x:45,y:12}],
+      collectibles:[{x:10,y:20},{x:15,y:20},{x:25,y:20},{x:40,y:20},{x:45,y:20}],
       hazards:[{type:'mine',x:12,y:22},{type:'mine',x:22,y:22}],
       movingPlatforms:[],
-      keys:[{x:5,y:10,id:'gold',color:'#ffdd00'}],
+      keys:[{x:5,y:20,id:'gold',color:'#ffdd00'}],
       doors:[{x:30,y:21,h:2,keyId:'gold',color:'#ffdd00'}],
       hints:[{x:4,y:20,text:'Find the key to unlock the door!'}]
     };
@@ -297,7 +324,7 @@ const Levels = {
   _level16() {
     const map = this._openMap(52, 24);
     return { tiles: this._parseMap(map), width: 52, height: 24, start:{x:2,y:22}, exit:{x:49,y:22},
-      collectibles:[{x:10,y:18},{x:20,y:14},{x:30,y:18},{x:40,y:14}],
+      collectibles:[{x:10,y:20},{x:20,y:20},{x:30,y:20},{x:40,y:20}],
       hazards:[
         {type:'laser',x1:14,y1:1,x2:14,y2:23,onTime:1.5,offTime:1.5,offset:0},
         {type:'laser',x1:26,y1:1,x2:26,y2:23,onTime:1.5,offTime:1.5,offset:0.75},
@@ -357,10 +384,10 @@ const Levels = {
     tiles[21][18] = 0; tiles[22][18] = 0;
     tiles[21][36] = 0; tiles[22][36] = 0;
     return { tiles, width: 56, height: 24, start:{x:2,y:22}, exit:{x:53,y:22},
-      collectibles:[{x:8,y:10},{x:26,y:8},{x:44,y:10},{x:50,y:6}],
+      collectibles:[{x:8,y:20},{x:26,y:20},{x:44,y:20},{x:50,y:20}],
       hazards:[{type:'mine',x:10,y:22},{type:'mine',x:28,y:22},{type:'mine',x:44,y:22}],
       movingPlatforms:[],
-      keys:[{x:14,y:5,id:'red',color:'#ff4444'},{x:32,y:5,id:'blue',color:'#4444ff'}],
+      keys:[{x:14,y:20,id:'red',color:'#ff4444'},{x:32,y:20,id:'blue',color:'#4444ff'}],
       doors:[{x:18,y:21,h:2,keyId:'red',color:'#ff4444'},{x:36,y:21,h:2,keyId:'blue',color:'#4444ff'}],
       hints:[]
     };

@@ -273,11 +273,10 @@ const Hazards = {
     return false;
   },
 
-  // Get conveyor speed under player
+  // Get conveyor speed if player is on ground within conveyor's x-range
   getConveyorSpeed(playerRect) {
     for (const cv of this.conveyors) {
-      if (playerRect.x + playerRect.w > cv.x && playerRect.x < cv.x + cv.w &&
-          playerRect.y + playerRect.h >= cv.y - 2 && playerRect.y + playerRect.h <= cv.y + 8) {
+      if (playerRect.x + playerRect.w > cv.x && playerRect.x < cv.x + cv.w) {
         return cv.speed;
       }
     }

@@ -232,14 +232,15 @@ const UI = {
     this.layer.innerHTML = `
       <div class="ui-screen" style="padding: 20px">
         <h2>You Died</h2>
-        <p>Press R or click to restart</p>
+        <p>Press R or SPACE to restart</p>
         <button class="ui-btn" id="btn-restart">Restart</button>
       </div>
     `;
-    document.getElementById('btn-restart').onclick = () => {
+    document.getElementById('btn-restart').addEventListener('mousedown', (e) => {
+      e.stopPropagation();
       Sound.play('click');
       Game.restartLevel();
-    };
+    });
   },
 
   showLevelComplete(levelNum, time, collected, total) {
