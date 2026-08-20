@@ -5,41 +5,32 @@ const API = {
   syncing: false,
 
   async register(username, email) {
-    try {
-      const res = await fetch('/api/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, email })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      return data;
-    } catch (e) {
-      throw e;
-    }
+    const res = await fetch('/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, email })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Registration failed');
+    return data;
   },
 
   async login(username) {
-    try {
-      const res = await fetch('/api/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      return data;
-    } catch (e) {
-      throw e;
-    }
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Login failed');
+    return data;
   },
 
   async getProgress(playerId) {
     try {
-      const res = await fetch(`/api/progress/${playerId}`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      return data;
+      const res = await fetch(`/api/progress/${encodeURIComponent(playerId)}`);
+      if (!res.ok) return null;
+      return await res.json();
     } catch (e) {
       return null;
     }
@@ -47,27 +38,25 @@ const API = {
 
   async saveProgress(playerId, progress) {
     try {
-      const res = await fetch(`/api/progress/${playerId}`, {
+      const res = await fetch(`/api/progress/${encodeURIComponent(playerId)}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(progress)
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      return data;
+      if (!res.ok) throw new Error('Save failed');
+      return await res.json();
     } catch (e) {
       // Queue for later sync
-      this.saveQueue.push({ playerId, progress });
+      this.saveQueue.push({ playerId, progress: { ...progress } });
       return null;
     }
   },
 
   async getLeaderboard(levelId) {
     try {
-      const res = await fetch(`/api/leaderboard/${levelId}`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      return data;
+      const res = await fetch(`/api/leaderboard/${encodeURIComponent(levelId)}`);
+      if (!res.ok) return [];
+      return await res.json();
     } catch (e) {
       return [];
     }
@@ -77,18 +66,19 @@ const API = {
   async syncQueue() {
     if (this.syncing || this.saveQueue.length === 0) return;
     this.syncing = true;
-    while (this.saveQueue.length > 0) {
-      const item = this.saveQueue[0];
-      try {
-        await fetch(`/api/progress/${item.playerId}`, {
+    try {
+      while (this.saveQueue.length > 0) {
+        const item = this.saveQueue[0];
+        const res = await fetch(`/api/progress/${encodeURIComponent(item.playerId)}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(item.progress)
         });
+        if (!res.ok) break;
         this.saveQueue.shift();
-      } catch (e) {
-        break;
       }
+    } catch (e) {
+      // Will retry on next sync cycle
     }
     this.syncing = false;
   }

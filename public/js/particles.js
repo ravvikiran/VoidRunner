@@ -123,13 +123,13 @@ const Particles = {
   },
 
   update(dt) {
-    for (let i = this.particles.length - 1; i >= 0; i--) {
+    // Use write-pointer approach to avoid O(n²) splice-in-loop
+    let writeIdx = 0;
+    for (let i = 0; i < this.particles.length; i++) {
       const p = this.particles[i];
       p.life -= dt;
-      if (p.life <= 0) {
-        this.particles.splice(i, 1);
-        continue;
-      }
+      if (p.life <= 0) continue;
+
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       if (p.gravity) {
@@ -138,7 +138,10 @@ const Particles = {
       if (p.rotation !== undefined) {
         p.rotation += p.rotSpeed * dt;
       }
+      this.particles[writeIdx] = p;
+      writeIdx++;
     }
+    this.particles.length = writeIdx;
   },
 
   render(ctx, camera) {

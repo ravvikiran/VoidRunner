@@ -14,9 +14,14 @@ const Auth = {
       this.playerId = sessionId;
       this.username = sessionUser;
       this.isGuest = sessionId === 'guest';
-      // Set default progress immediately, then async load will override
+      // Set default progress immediately so game can start without waiting
       this.progress = this.isGuest ? this._getLocalProgress() : this._defaultProgress();
-      this._loadProgress();
+      // Async load will update progress when server responds (non-blocking)
+      if (!this.isGuest) {
+        this._loadProgress().catch(() => {
+          // If load fails, keep default progress — game still works
+        });
+      }
       return true;
     }
     return false;

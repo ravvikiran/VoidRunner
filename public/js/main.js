@@ -10,6 +10,7 @@ const Game = {
   deaths: 0,
   lastTime: 0,
   deathTimer: 0,
+  _saveTimeout: null,
 
   init() {
     this.canvas = document.getElementById('gameCanvas');
@@ -71,7 +72,13 @@ const Game = {
       const collected = Collectibles.update(dt, Player.getRect());
       if (collected) {
         Auth.recordCollectibles(this.currentLevel, Collectibles.collected, Collectibles.total);
-        Auth.saveProgress();
+        // Debounce save to avoid rapid API calls during gameplay
+        if (!this._saveTimeout) {
+          this._saveTimeout = setTimeout(() => {
+            Auth.saveProgress();
+            this._saveTimeout = null;
+          }, 2000);
+        }
       }
 
       // Check hazard collisions
@@ -236,6 +243,12 @@ const Game = {
     this.state = 'playing';
     this.levelTime = 0;
     this.deaths = 0;
+
+    // Clear any pending save timeout from previous level
+    if (this._saveTimeout) {
+      clearTimeout(this._saveTimeout);
+      this._saveTimeout = null;
+    }
 
     Player.init(this.levelData.start.x, this.levelData.start.y);
     Collectibles.init(this.levelData);

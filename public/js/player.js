@@ -270,10 +270,6 @@ const Player = {
         this.y = plat.y - this.h;
         this.vy = 0;
         this.onGround = true;
-        // Moving platform carry
-        if (plat.isMoving && plat.ref) {
-          this.x += plat.ref.x - plat.ref.prevX;
-        }
       } else {
         // Hit from below
         this.y = plat.y + plat.h;

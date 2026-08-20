@@ -13,6 +13,13 @@ const UI = {
     this.currentScreen = null;
   },
 
+  // Escape HTML to prevent XSS
+  _escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  },
+
   showLogin() {
     this.currentScreen = 'login';
     this.layer.innerHTML = `
@@ -79,7 +86,7 @@ const UI = {
     this.layer.innerHTML = `
       <div class="ui-screen">
         <h1>VOID RUNNER</h1>
-        <p class="welcome-msg">Welcome, ${Auth.username}!</p>
+        <p class="welcome-msg">Welcome, ${this._escapeHtml(Auth.username)}!</p>
         <div>
           <button class="ui-btn" id="btn-play">Play</button>
           <button class="ui-btn" id="btn-levels">Level Select</button>
@@ -246,7 +253,7 @@ const UI = {
   showLevelComplete(levelNum, time, collected, total) {
     this.currentScreen = 'complete';
     const newBest = Auth.recordTime(levelNum, time);
-    Auth.recordCollectibles(levelNum, collected, total);
+    // Collectibles already recorded during gameplay in main loop
     if (levelNum < Levels.TOTAL_LEVELS) Auth.unlockLevel(levelNum + 1);
     Auth.saveProgress();
 

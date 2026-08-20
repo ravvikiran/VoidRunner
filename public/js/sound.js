@@ -26,14 +26,18 @@ const Sound = {
     if (!this.enabled || !this.ctx) return;
     this.resume();
 
-    switch (type) {
-      case 'jump': this._playJump(); break;
-      case 'walljump': this._playWallJump(); break;
-      case 'land': this._playLand(); break;
-      case 'collect': this._playCollect(); break;
-      case 'death': this._playDeath(); break;
-      case 'complete': this._playComplete(); break;
-      case 'click': this._playClick(); break;
+    try {
+      switch (type) {
+        case 'jump': this._playJump(); break;
+        case 'walljump': this._playWallJump(); break;
+        case 'land': this._playLand(); break;
+        case 'collect': this._playCollect(); break;
+        case 'death': this._playDeath(); break;
+        case 'complete': this._playComplete(); break;
+        case 'click': this._playClick(); break;
+      }
+    } catch (e) {
+      // Audio playback failed silently — non-critical
     }
   },
 

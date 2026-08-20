@@ -273,10 +273,11 @@ const Hazards = {
     return false;
   },
 
-  // Get conveyor speed if player is on ground within conveyor's x-range
+  // Get conveyor speed if player is on ground within conveyor's x-range and y-range
   getConveyorSpeed(playerRect) {
     for (const cv of this.conveyors) {
-      if (playerRect.x + playerRect.w > cv.x && playerRect.x < cv.x + cv.w) {
+      if (playerRect.x + playerRect.w > cv.x && playerRect.x < cv.x + cv.w &&
+          playerRect.y + playerRect.h >= cv.y - 2 && playerRect.y + playerRect.h <= cv.y + 8) {
         return cv.speed;
       }
     }
@@ -353,7 +354,18 @@ const Hazards = {
       ctx.strokeStyle = tp.color; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(sx, sy + Utils.TILE_SIZE/2, 12, 20*pulse, 0, 0, Math.PI*2); ctx.stroke();
       ctx.beginPath(); ctx.ellipse(sx, sy + Utils.TILE_SIZE/2, 6, 12*pulse, 0, 0, Math.PI*2); ctx.stroke();
-      ctx.fillStyle = tp.color.replace(')', ',0.2)').replace('rgb', 'rgba');
+      // Convert hex/rgb color to rgba with 0.2 alpha
+      let fillColor;
+      if (tp.color.startsWith('#')) {
+        const hex = tp.color.substring(1);
+        const r = parseInt(hex.substring(0, 2), 16);
+        const g = parseInt(hex.substring(2, 4), 16);
+        const b = parseInt(hex.substring(4, 6), 16);
+        fillColor = `rgba(${r}, ${g}, ${b}, 0.2)`;
+      } else {
+        fillColor = tp.color.replace(')', ',0.2)').replace('rgb', 'rgba');
+      }
+      ctx.fillStyle = fillColor;
       ctx.beginPath(); ctx.ellipse(sx, sy + Utils.TILE_SIZE/2, 12, 20*pulse, 0, 0, Math.PI*2); ctx.fill();
     }
     // Disappearing platforms
@@ -395,10 +407,13 @@ const Hazards = {
     for (const d of this.doors) {
       if (d.open) continue;
       const sx = d.x - camera.x, sy = d.y - camera.y;
-      ctx.fillStyle = d.color + '88'; ctx.fillRect(sx, sy, d.w, d.h);
+      // Use rgba for door fill with alpha
+      ctx.globalAlpha = 0.53;
+      ctx.fillStyle = d.color; ctx.fillRect(sx, sy, d.w, d.h);
+      ctx.globalAlpha = 1.0;
       ctx.strokeStyle = d.color; ctx.lineWidth = 2; ctx.strokeRect(sx, sy, d.w, d.h);
       ctx.fillStyle = '#fff'; ctx.font = '10px monospace'; ctx.textAlign = 'center';
-      ctx.fillText('🔒', sx + d.w/2, sy + d.h/2 + 4); ctx.textAlign = 'left';
+      ctx.fillText('\u{1F512}', sx + d.w/2, sy + d.h/2 + 4); ctx.textAlign = 'left';
     }
 
     // Mines
@@ -447,18 +462,20 @@ const Hazards = {
     // Lava
     if (this.lava && this.lava.active) {
       const ly = this.lava.y - camera.y;
+      const canvasWidth = ctx.canvas.width;
+      const canvasHeight = ctx.canvas.height;
       const gradient = ctx.createLinearGradient(0, ly, 0, ly + 100);
       gradient.addColorStop(0, 'rgba(255, 60, 0, 0.9)');
       gradient.addColorStop(0.3, 'rgba(255, 120, 0, 0.7)');
       gradient.addColorStop(1, 'rgba(200, 0, 0, 0.5)');
       ctx.fillStyle = gradient;
-      ctx.fillRect(0, ly, ctx.canvas.width, ctx.canvas.height - ly);
+      ctx.fillRect(0, ly, canvasWidth, canvasHeight - ly);
       // Glow line at top
       ctx.strokeStyle = 'rgba(255, 200, 50, 0.8)'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(ctx.canvas.width, ly); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(canvasWidth, ly); ctx.stroke();
       // Bubbles
       for (let i = 0; i < 5; i++) {
-        const bx = (Math.sin(this.gameTime * 2 + i * 1.5) * 0.5 + 0.5) * ctx.canvas.width;
+        const bx = (Math.sin(this.gameTime * 2 + i * 1.5) * 0.5 + 0.5) * canvasWidth;
         const by = ly + 10 + Math.sin(this.gameTime * 3 + i) * 5;
         ctx.fillStyle = 'rgba(255, 200, 0, 0.5)';
         ctx.beginPath(); ctx.arc(bx, by, 3, 0, Math.PI*2); ctx.fill();
