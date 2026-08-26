@@ -24,6 +24,9 @@ const Sound = {
 
   play(type) {
     if (!this.enabled || !this.ctx) return;
+    // Check if SFX is enabled via settings
+    if (typeof Settings !== 'undefined' && Settings.get('sfxVolume') <= 0) return;
+
     this.resume();
 
     try {
@@ -35,9 +38,10 @@ const Sound = {
         case 'death': this._playDeath(); break;
         case 'complete': this._playComplete(); break;
         case 'click': this._playClick(); break;
+        case 'achievement': this._playAchievement(); break;
       }
     } catch (e) {
-      // Audio playback failed silently — non-critical
+      // Audio playback failed silently
     }
   },
 
@@ -124,7 +128,6 @@ const Sound = {
     gain.connect(this.masterGain);
     source.start(this.ctx.currentTime);
 
-    // Low frequency crunch
     const osc = this.ctx.createOscillator();
     const oscGain = this.ctx.createGain();
     osc.type = 'sawtooth';
@@ -165,5 +168,22 @@ const Sound = {
     gain.connect(this.masterGain);
     osc.start(this.ctx.currentTime);
     osc.stop(this.ctx.currentTime + 0.05);
+  },
+
+  _playAchievement() {
+    // Triumphant ascending arpeggio
+    const notes = [440, 554, 659, 880, 1047];
+    notes.forEach((freq, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime + i * 0.1);
+      gain.gain.setValueAtTime(0.2, this.ctx.currentTime + i * 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + i * 0.1 + 0.4);
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(this.ctx.currentTime + i * 0.1);
+      osc.stop(this.ctx.currentTime + i * 0.1 + 0.4);
+    });
   }
 };

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0a0a1e" rx="64"/>
+  <g fill="none" stroke="#00e5ff" stroke-width="8" stroke-linecap="round">
+    <!-- Runner figure -->
+    <circle cx="256" cy="160" r="24" fill="#00e5ff"/>
+    <line x1="256" y1="184" x2="256" y2="280"/>
+    <line x1="256" y1="220" x2="220" y2="260"/>
+    <line x1="256" y1="220" x2="292" y2="200"/>
+    <line x1="256" y1="280" x2="230" y2="340"/>
+    <line x1="256" y1="280" x2="290" y2="330"/>
+  </g>
+  <!-- Ground -->
+  <rect x="80" y="360" width="352" height="4" fill="#00ff88" rx="2"/>
+  <!-- Particles -->
+  <circle cx="180" cy="340" r="3" fill="#00e5ff" opacity="0.6"/>
+  <circle cx="320" cy="350" r="2" fill="#00e5ff" opacity="0.4"/>
+  <circle cx="150" cy="355" r="2" fill="#ff3333" opacity="0.5"/>
+  <!-- Title -->
+  <text x="256" y="440" text-anchor="middle" fill="#00e5ff" font-family="monospace" font-size="48" font-weight="bold">VR</text>
+</svg>

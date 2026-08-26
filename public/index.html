@@ -2,17 +2,70 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Void Runner - A fast-paced 2D ninja platformer with 30 levels">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="Void Runner — A fast-paced 2D ninja platformer with 30 levels, wall-jumping, and precision mechanics">
+  <meta name="theme-color" content="#0a0a1e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Void Runner">
+  <meta name="msapplication-TileColor" content="#0a0a1e">
+  
+  <!-- Open Graph -->
+  <meta property="og:title" content="Void Runner">
+  <meta property="og:description" content="A fast-paced 2D ninja platformer with 30 hand-crafted levels">
+  <meta property="og:type" content="website">
+  
   <title>Void Runner</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="css/style.css">
+  
+  <!-- Preload critical resources -->
+  <link rel="preload" href="js/utils.js" as="script">
+  <link rel="preload" href="js/main.js" as="script">
 </head>
 <body>
   <canvas id="gameCanvas" role="img" aria-label="Game canvas for Void Runner platformer"></canvas>
+  
+  <!-- UI Overlay -->
   <div id="ui-layer" aria-live="polite"></div>
+  
+  <!-- Touch Controls (mobile) -->
+  <div id="touch-controls" class="touch-controls hidden">
+    <div class="touch-dpad">
+      <button class="touch-btn touch-left" data-action="left" aria-label="Move left">
+        <svg viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <button class="touch-btn touch-right" data-action="right" aria-label="Move right">
+        <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <div class="touch-actions">
+      <button class="touch-btn touch-jump" data-action="jump" aria-label="Jump">
+        <svg viewBox="0 0 24 24"><path d="M12 5l-7 7h14z"/></svg>
+      </button>
+    </div>
+  </div>
 
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-content">
+      <h1 class="loading-title">VOID RUNNER</h1>
+      <div class="loading-bar">
+        <div class="loading-bar-fill"></div>
+      </div>
+      <p class="loading-text">Initializing...</p>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Scripts -->
   <script src="js/utils.js"></script>
   <script src="js/sound.js"></script>
+  <script src="js/music.js"></script>
   <script src="js/particles.js"></script>
   <script src="js/levels.js"></script>
   <script src="js/input.js"></script>
@@ -22,7 +75,21 @@
   <script src="js/player.js"></script>
   <script src="js/api.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/achievements.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/background.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/main.js"></script>
+
+  <script>
+    // Register Service Worker for offline support
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(reg => console.log('SW registered'))
+          .catch(err => console.log('SW registration failed'));
+      });
+    }
+  </script>
 </body>
 </html>

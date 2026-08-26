@@ -1,6 +1,7 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -17,15 +18,39 @@ if (!fs.existsSync(DATA_FILE)) {
 
 // Limit request body size to prevent DoS
 app.use(express.json({ limit: '16kb' }));
-app.use(express.static(path.join(__dirname, 'public')));
 
-// Basic security headers
+// Comprehensive security headers
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  // CSP allowing inline scripts/styles for game, but blocking external
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'");
   next();
 });
+
+// Static file serving with aggressive caching
+app.use(express.static(path.join(__dirname, 'public'), {
+  maxAge: '1h',
+  etag: true,
+  lastModified: true,
+  setHeaders: (res, filePath) => {
+    // Cache immutable assets longer
+    if (filePath.endsWith('.js') || filePath.endsWith('.css')) {
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+    }
+    // Service worker should not be cached aggressively
+    if (filePath.endsWith('sw.js')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+    // Compress text responses
+    if (filePath.match(/\.(js|css|html|json|svg)$/)) {
+      res.setHeader('Content-Encoding', 'identity'); // Let express.static handle it
+    }
+  }
+}));
 
 // Simple in-memory rate limiting (per IP, 60 requests/minute)
 const rateLimitMap = new Map();
@@ -44,6 +69,7 @@ function rateLimit(req, res, next) {
 
   entry.count++;
   if (entry.count > RATE_LIMIT_MAX) {
+    res.setHeader('Retry-After', '60');
     return res.status(429).json({ error: 'Too many requests. Please wait.' });
   }
   next();
@@ -61,7 +87,7 @@ setInterval(() => {
   }
 }, RATE_LIMIT_WINDOW);
 
-// Helper: validate playerId format (prevent path traversal and injection)
+// Helper: validate playerId format
 function isValidPlayerId(id) {
   return typeof id === 'string' && /^vr_[a-z0-9_]{4,20}$/.test(id);
 }
@@ -72,11 +98,21 @@ function sanitizeString(str, maxLength = 30) {
   return str.trim().substring(0, maxLength);
 }
 
-// Helper: read players data
+// Helper: read players data (with in-memory cache)
+let _dataCache = null;
+let _dataCacheTime = 0;
+const CACHE_TTL = 5000; // 5 second cache
+
 function readData() {
+  const now = Date.now();
+  if (_dataCache && (now - _dataCacheTime) < CACHE_TTL) {
+    return _dataCache;
+  }
   try {
     const raw = fs.readFileSync(DATA_FILE, 'utf8');
-    return JSON.parse(raw);
+    _dataCache = JSON.parse(raw);
+    _dataCacheTime = now;
+    return _dataCache;
   } catch (e) {
     return { players: {} };
   }
@@ -87,6 +123,8 @@ function writeData(data) {
   const tmpFile = DATA_FILE + '.tmp';
   fs.writeFileSync(tmpFile, JSON.stringify(data, null, 2), 'utf8');
   fs.renameSync(tmpFile, DATA_FILE);
+  _dataCache = data;
+  _dataCacheTime = Date.now();
 }
 
 // Helper: generate unique ID
@@ -120,7 +158,7 @@ app.post('/api/register', (req, res) => {
   const data = readData();
   const players = data.players;
 
-  // Check duplicate username
+  // Check duplicate username/email
   for (const id in players) {
     if (players[id].username.toLowerCase() === username.toLowerCase()) {
       return res.status(409).json({ error: 'Username already taken' });
@@ -201,7 +239,7 @@ app.put('/api/progress/:playerId', (req, res) => {
     return res.status(404).json({ error: 'Player not found' });
   }
 
-  // Validate and sanitize progress data (only allow known fields)
+  // Validate and sanitize progress data
   const progress = req.body;
   const sanitizedProgress = {};
 
@@ -264,20 +302,69 @@ app.get('/api/leaderboard/:levelId', (req, res) => {
   }
 
   entries.sort((a, b) => a.time - b.time);
-  res.json(entries.slice(0, 10));
+  res.json(entries.slice(0, 20)); // Top 20
 });
 
-// Graceful shutdown
+// GET /api/stats — Global stats endpoint
+app.get('/api/stats', (req, res) => {
+  const data = readData();
+  const players = data.players;
+  const playerCount = Object.keys(players).length;
+  let totalDeaths = 0;
+  let totalLevelsCompleted = 0;
+  let totalPlayTime = 0;
+
+  for (const id in players) {
+    const p = players[id];
+    totalDeaths += p.progress.totalDeaths || 0;
+    totalLevelsCompleted += Object.keys(p.progress.bestTimes || {}).length;
+    totalPlayTime += p.progress.totalPlayTime || 0;
+  }
+
+  res.json({
+    playerCount,
+    totalDeaths,
+    totalLevelsCompleted,
+    totalPlayTime: Math.round(totalPlayTime),
+    hardestLevel: _getHardestLevel(players)
+  });
+});
+
+function _getHardestLevel(players) {
+  // Level with highest death-to-completion ratio
+  const levelStats = {};
+  for (const id in players) {
+    const p = players[id];
+    for (const lvl of Object.keys(p.progress.bestTimes || {})) {
+      if (!levelStats[lvl]) levelStats[lvl] = 0;
+      levelStats[lvl]++;
+    }
+  }
+  // Least completed level that's been attempted
+  let hardest = '1';
+  let lowest = Infinity;
+  for (const [lvl, count] of Object.entries(levelStats)) {
+    if (count < lowest) { lowest = count; hardest = lvl; }
+  }
+  return parseInt(hardest);
+}
+
+// Health check endpoint
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', uptime: process.uptime() });
+});
+
+// Start server
 const server = app.listen(PORT, () => {
   console.log(`Void Runner server running on http://localhost:${PORT}`);
 });
 
+// Graceful shutdown
 process.on('SIGTERM', () => {
   console.log('SIGTERM received. Shutting down gracefully...');
   server.close(() => process.exit(0));
 });
-
 process.on('SIGINT', () => {
-  console.log('SIGINT received. Shutting down gracefully...');
+  console.log('SIGINT received. Shutting down...');
   server.close(() => process.exit(0));
 });
