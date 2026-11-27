@@ -1,5 +1,20 @@
 /* ===== VOID RUNNER — Premium UI Stylesheet (2026) ===== */
 
+/* --- Self-hosted font (JetBrains Mono, SIL OFL) --- */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/jetbrains-mono-latin-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/jetbrains-mono-latin-700.woff2') format('woff2');
+}
 /* --- CSS Custom Properties --- */
 :root {
   --bg-primary: #0a0a1e;
