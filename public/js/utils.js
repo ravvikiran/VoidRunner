@@ -70,6 +70,60 @@ const Utils = {
     return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
   },
 
+  // === DOM motion helpers (menus/HUD overlay) ===
+
+  // True if the user asked for reduced motion — used to skip animations
+  prefersReducedMotion() {
+    return typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  },
+
+  // Count a number up from 0 (or `from`) to the element's data-count target.
+  // Duration clamped to the 150-300ms motion band. Respects reduced-motion.
+  // Preserves an optional data-suffix (e.g. "/19"). Uses tabular-nums for no width jitter.
+  animateCount(el, opts) {
+    if (!el) return;
+    const target = parseFloat(el.dataset.count);
+    if (isNaN(target)) return;
+    const suffix = el.dataset.suffix || (opts && opts.suffix) || '';
+    const from = (opts && typeof opts.from === 'number') ? opts.from : 0;
+
+    if (this.prefersReducedMotion() || target === from) {
+      el.textContent = String(target) + suffix;
+      return;
+    }
+
+    const duration = 280; // within 150-300ms band, larger counts feel weighty
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3); // easeOutCubic
+      const val = Math.round(from + (target - from) * eased);
+      el.textContent = String(val) + suffix;
+      if (t < 1) requestAnimationFrame(step);
+      else el.textContent = String(target) + suffix;
+    };
+    requestAnimationFrame(step);
+  },
+
+  // Run animateCount on every [data-count] inside a root element
+  animateCountsIn(root) {
+    if (!root) return;
+    root.querySelectorAll('[data-count]').forEach(el => this.animateCount(el));
+  },
+
+  // Briefly flash an element to confirm its value changed (row flash).
+  flash(el, variant) {
+    if (!el || this.prefersReducedMotion()) return;
+    const cls = 'flash-' + (variant || 'accent');
+    el.classList.remove(cls);
+    // force reflow so re-adding restarts the animation
+    void el.offsetWidth;
+    el.classList.add(cls);
+    el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
+  },
+
   // Screen shake helper
   shake: {
     x: 0,
