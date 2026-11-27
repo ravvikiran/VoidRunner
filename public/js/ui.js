@@ -637,11 +637,20 @@ const UI = {
         </div>
         <div class="settings-group">
           <h3>Controls</h3>
-          <div class="controls-hint controls-hint--flush">
-            <span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> or <span class="key">Arrow Keys</span> — Move<br>
-            <span class="key">Space</span> / <span class="key">W</span> / <span class="key">Up</span> — Jump (hold for higher)<br>
-            <span class="key">Esc</span> — Pause &nbsp; <span class="key">R</span> — Restart<br>
-            <strong>Tip:</strong> Press into wall + Jump for wall-kicks
+          <p class="controls-hint controls-hint--flush" id="rebind-help">
+            Select a key to change it, then press the new key. <span class="key">Esc</span> cancels.
+            Gamepads work automatically: stick or D-pad to move, <span class="key">A</span> to jump,
+            <span class="key">Start</span> to pause.
+          </p>
+          ${Input.ACTIONS.map((a) => `
+          <div class="setting-row">
+            <label id="bind-${a}-label">${Input.ACTION_LABELS[a]}</label>
+            <button class="ui-btn secondary rebind-btn" data-action="${a}" aria-labelledby="bind-${a}-label"
+                    aria-describedby="rebind-help">${this._escapeHtml(Input.labelFor(a))}</button>
+          </div>`).join('')}
+          <div class="setting-row">
+            <label>&nbsp;</label>
+            <button class="ui-btn secondary" id="btn-reset-keys">Reset Keys</button>
           </div>
         </div>
         <div class="btn-row">
@@ -670,7 +679,33 @@ const UI = {
     toggleHandler('set-particles', 'particles');
     toggleHandler('set-speedrun', 'speedrunMode');
 
-    document.getElementById('btn-back').onclick = () => { Sound.play('click'); this.showMainMenu(); };
+    // Key rebinding
+    const refreshBindLabels = () => {
+      this.layer.querySelectorAll('.rebind-btn').forEach((btn) => {
+        btn.textContent = Input.labelFor(btn.dataset.action);
+        btn.classList.remove('listening');
+      });
+    };
+    this.layer.querySelectorAll('.rebind-btn').forEach((btn) => {
+      btn.onclick = () => {
+        Sound.play('click');
+        refreshBindLabels();
+        btn.textContent = 'Press a key...';
+        btn.classList.add('listening');
+        Input.captureNext((code) => {
+          if (code !== 'Escape') Input.rebind(btn.dataset.action, code);
+          refreshBindLabels();
+          btn.focus();
+        });
+      };
+    });
+    document.getElementById('btn-reset-keys').onclick = () => {
+      Input.cancelCapture();
+      Input.resetBindings();
+      refreshBindLabels();
+      Sound.play('click');
+    };
+    document.getElementById('btn-back').onclick = () => { Input.cancelCapture(); Sound.play('click'); this.showMainMenu(); };
     this._finalizeScreen();
   },
 

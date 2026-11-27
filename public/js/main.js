@@ -15,6 +15,7 @@ const Game = {
   _fpsFrames: 0,
   _fpsTime: 0,
   _playTimeAccum: 0,
+  hitStop: 0, // seconds of freeze-frame (impact feel)
   _sessionStart: 0,
 
   init() {
@@ -78,8 +79,13 @@ const Game = {
   },
 
   _loop(timestamp) {
-    const dt = Math.min((timestamp - this.lastTime) / 1000, 0.05);
+    let dt = Math.min((timestamp - this.lastTime) / 1000, 0.05);
     this.lastTime = timestamp;
+    // Hit-stop: freeze gameplay for a few frames on impact
+    if (this.hitStop > 0) {
+      this.hitStop -= dt;
+      dt = 0;
+    }
 
     // FPS counter
     this._fpsFrames++;
@@ -140,7 +146,10 @@ const Game = {
         Auth.recordDeath();
         this.state = 'dead';
         this.deathTimer = 0;
-        if (Settings.get('screenShake')) Utils.shake.trigger(8, 0.3);
+        if (Settings.get('screenShake')) {
+          Utils.shake.trigger(8, 0.3);
+          if (!Utils.prefersReducedMotion()) this.hitStop = 0.07;
+        }
       }
 
       // Check exit

@@ -99,3 +99,25 @@ test('leaderboard validates level and sorts by time', async () => {
   const rows = await res.json();
   for (let i = 1; i < rows.length; i++) assert.ok(rows[i - 1].time <= rows[i].time);
 });
+
+test('static files are served with sensible caching and types', async () => {
+  const html = await fetch(base + '/');
+  assert.equal(html.status, 200);
+  assert.match(html.headers.get('content-type'), /text\/html/);
+
+  const sw = await fetch(base + '/sw.js');
+  assert.equal(sw.status, 200);
+  assert.match(sw.headers.get('cache-control'), /no-cache/, 'service worker must not be cached');
+
+  const font = await fetch(base + '/fonts/jetbrains-mono-latin-400.woff2');
+  assert.equal(font.status, 200);
+  assert.match(font.headers.get('cache-control'), /immutable/);
+
+  const icon = await fetch(base + '/icons/icon-maskable-512.png');
+  assert.equal(icon.status, 200);
+  assert.equal(icon.headers.get('content-type'), 'image/png');
+
+  const manifest = await fetch(base + '/manifest.json');
+  assert.equal(manifest.status, 200);
+  assert.equal((await manifest.json()).short_name, 'VoidRunner');
+});

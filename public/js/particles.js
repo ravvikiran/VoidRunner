@@ -20,6 +20,9 @@ const Particles = {
       case 'land':
         this._spawnLandDust(x, y);
         break;
+      case 'trail':
+        this._spawnTrail(x, y);
+        break;
     }
   },
 
@@ -53,6 +56,19 @@ const Particles = {
     }
   },
 
+  _spawnTrail(x, y) {
+    this.particles.push({
+      x, y,
+      vx: 0,
+      vy: 0,
+      life: 0.22,
+      maxLife: 0.22,
+      size: 5,
+      alpha: 0.35,
+      color: 'rgba(0, 229, 255,',
+      type: 'circle'
+    });
+  },
   _spawnSparks(x, y) {
     for (let i = 0; i < 2; i++) {
       this.particles.push({
@@ -146,7 +162,7 @@ const Particles = {
 
   render(ctx, camera) {
     for (const p of this.particles) {
-      const alpha = (p.life / p.maxLife);
+      const alpha = (p.life / p.maxLife) * (p.alpha !== undefined ? p.alpha : 1);
       const screenX = p.x - camera.x;
       const screenY = p.y - camera.y;
 

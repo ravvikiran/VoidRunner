@@ -11,6 +11,7 @@ const Settings = {
     particles: true,
     touchVibration: true,
     speedrunMode: false,
+    bindings: null, // custom key bindings, set by the Controls screen
   },
 
   values: {},

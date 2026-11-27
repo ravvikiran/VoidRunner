@@ -38,6 +38,9 @@ const Player = {
 
   // Animation
   animTime: 0,
+  scaleX: 1, // squash & stretch
+  scaleY: 1,
+  trailTimer: 0,
   deathParts: [],
 
   init(startX, startY) {
@@ -54,12 +57,30 @@ const Player = {
     this.jumpHeld = false;
     this.jumpHoldTime = 0;
     this.animTime = 0;
+    this.scaleX = 1;
+    this.scaleY = 1;
+    this.trailTimer = 0;
     this.deathParts = [];
+  },
+  // Briefly deform the sprite (decays back to 1). Skipped for reduced-motion users.
+  _squash(sx, sy) {
+    if (Utils.prefersReducedMotion()) return;
+    this.scaleX = sx;
+    this.scaleY = sy;
   },
 
   update(dt, levelTiles, levelWidth, levelHeight) {
     if (!this.alive) return;
     this.animTime += dt;
+    const settle = Math.min(1, dt * 14);
+    this.scaleX += (1 - this.scaleX) * settle;
+    this.scaleY += (1 - this.scaleY) * settle;
+    // Speed trail
+    this.trailTimer -= dt;
+    if (this.trailTimer <= 0 && (Math.abs(this.vx) > 230 || this.vy > 380)) {
+      Particles.spawn(this.x + this.w / 2, this.y + this.h / 2, 'trail');
+      this.trailTimer = 0.035;
+    }
 
     const moveLeft = Input.isDown('left');
     const moveRight = Input.isDown('right');
@@ -111,6 +132,7 @@ const Player = {
       this.jumpHoldTime = 0;
       this.onGround = false;
       Particles.spawn(this.x + this.w / 2, this.y + this.h, 'jump');
+      this._squash(0.82, 1.22);
       Sound.play('jump');
     }
     // Wall jump
@@ -122,6 +144,7 @@ const Player = {
       this.jumpHoldTime = 0;
       this.onWall = 0;
       this.wallSliding = false;
+      this._squash(0.85, 1.18);
       Sound.play('walljump');
     }
 
@@ -218,6 +241,10 @@ const Player = {
     // Landing particles (only on meaningful landing)
     if (!wasOnGround && this.onGround && prevVy > 100) {
       Particles.spawn(this.x + this.w / 2, this.y + this.h, 'land');
+      // Harder landings squash more and give a tiny camera thump
+      const impact = Utils.clamp((prevVy - 100) / 500, 0, 1);
+      this._squash(1 + 0.25 * impact, 1 - 0.25 * impact);
+      if (impact > 0.7) Utils.shake.trigger(2, 0.1);
       Sound.play('land');
     }
   },
@@ -379,8 +406,17 @@ const Player = {
     const sx = this.x - camera.x;
     const sy = this.y - camera.y;
     const cx = sx + this.w / 2;
-    const cy = sy + this.h / 2;
 
+    ctx.save();
+    // Squash & stretch anchored at the feet
+    ctx.translate(cx, sy + this.h);
+    ctx.scale(this.scaleX, this.scaleY);
+    ctx.translate(-cx, -(sy + this.h));
+    // Soft neon glow
+    if (Settings.get('particles')) {
+      ctx.shadowColor = 'rgba(0, 229, 255, 0.7)';
+      ctx.shadowBlur = 8;
+    }
     // Stick figure ninja
     ctx.strokeStyle = '#c0f0ff';
     ctx.lineWidth = 2;
@@ -412,9 +448,9 @@ const Player = {
     // Legs
     const legSwing = this.onGround ? Math.sin(this.animTime * 12) * 4 : (this.vy < 0 ? -3 : 3);
     ctx.beginPath();
-    ctx.moveTo(cx - 4 + lean, sy + this.h + bobY);
+    ctx.moveTo(cx - 4 + lean + legSwing, sy + this.h + bobY);
     ctx.lineTo(cx + lean, sy + 20 + bobY);
-    ctx.lineTo(cx + 4 + lean, sy + this.h + bobY);
+    ctx.lineTo(cx + 4 + lean - legSwing, sy + this.h + bobY);
     ctx.stroke();
 
     // Wall slide indicator
@@ -422,5 +458,6 @@ const Player = {
       ctx.fillStyle = 'rgba(0, 229, 255, 0.3)';
       ctx.fillRect(sx + (this.onWall === 1 ? this.w - 2 : 0), sy, 2, this.h);
     }
+    ctx.restore();
   }
 };

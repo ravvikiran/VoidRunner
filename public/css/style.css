@@ -1277,3 +1277,22 @@ html, body {
 
 /* --- Full-width button utility (was inline width:100%) --- */
 .btn-block { width: 100%; }
+
+/* --- Key rebinding --- */
+.rebind-btn {
+  min-width: 140px;
+  padding: var(--sp-2) var(--sp-4);
+  font-size: var(--fs-xs);
+}
+.rebind-btn.listening {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: var(--shadow-glow);
+  animation: rebind-pulse 1s ease-in-out infinite;
+}
+@keyframes rebind-pulse {
+  50% { box-shadow: 0 0 4px var(--accent-glow); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rebind-btn.listening { animation: none; }
+}
