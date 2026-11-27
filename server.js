@@ -1,14 +1,13 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
-const zlib = require('zlib');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const DATA_FILE = path.join(__dirname, 'data', 'players.json');
+const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data', 'players.json');
 
 // Ensure data directory exists
-const dataDir = path.join(__dirname, 'data');
+const dataDir = path.dirname(DATA_FILE);
 if (!fs.existsSync(dataDir)) {
   fs.mkdirSync(dataDir, { recursive: true });
 }
@@ -23,7 +22,9 @@ app.use(express.json({ limit: '16kb' }));
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('X-XSS-Protection', '1; mode=block');
+  // Legacy XSS auditor is removed from browsers and can introduce issues; CSP is the real defense.
+  res.setHeader('X-XSS-Protection', '0');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   // CSP allowing inline scripts/styles for game, but blocking external
@@ -45,9 +46,9 @@ app.use(express.static(path.join(__dirname, 'public'), {
     if (filePath.endsWith('sw.js')) {
       res.setHeader('Cache-Control', 'no-cache');
     }
-    // Compress text responses
-    if (filePath.match(/\.(js|css|html|json|svg)$/)) {
-      res.setHeader('Content-Encoding', 'identity'); // Let express.static handle it
+    // Fonts and icons never change in place
+    if (filePath.match(/\.(woff2|png)$/)) {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     }
   }
 }));
@@ -78,7 +79,7 @@ function rateLimit(req, res, next) {
 app.use('/api', rateLimit);
 
 // Clean up stale rate limit entries periodically
-setInterval(() => {
+const cleanupTimer = setInterval(() => {
   const now = Date.now();
   for (const [ip, entry] of rateLimitMap) {
     if (now - entry.windowStart > RATE_LIMIT_WINDOW) {
@@ -86,6 +87,7 @@ setInterval(() => {
     }
   }
 }, RATE_LIMIT_WINDOW);
+cleanupTimer.unref(); // do not keep the process alive just for cleanup
 
 // Helper: validate playerId format
 function isValidPlayerId(id) {
@@ -354,17 +356,20 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', uptime: process.uptime() });
 });
 
-// Start server
-const server = app.listen(PORT, () => {
-  console.log(`Void Runner server running on http://localhost:${PORT}`);
-});
+// Start server only when run directly (so tests can import the app)
+if (require.main === module) {
+  const server = app.listen(PORT, () => {
+    console.log(`Void Runner server running on http://localhost:${PORT}`);
+  });
+  // Graceful shutdown
+  process.on('SIGTERM', () => {
+    console.log('SIGTERM received. Shutting down gracefully...');
+    server.close(() => process.exit(0));
+  });
+  process.on('SIGINT', () => {
+    console.log('SIGINT received. Shutting down...');
+    server.close(() => process.exit(0));
+  });
+}
 
-// Graceful shutdown
-process.on('SIGTERM', () => {
-  console.log('SIGTERM received. Shutting down gracefully...');
-  server.close(() => process.exit(0));
-});
-process.on('SIGINT', () => {
-  console.log('SIGINT received. Shutting down...');
-  server.close(() => process.exit(0));
-});
+module.exports = app;

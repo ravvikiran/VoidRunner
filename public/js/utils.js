@@ -141,6 +141,7 @@ const Utils = {
     update(dt) {
       if (this.timer > 0) {
         this.timer -= dt;
+        if (this.timer <= 0) { this.timer = 0; this.x = 0; this.y = 0; return; }
         const progress = this.timer / this.duration;
         const currentIntensity = this.intensity * progress;
         this.x = (Math.random() - 0.5) * 2 * currentIntensity;
